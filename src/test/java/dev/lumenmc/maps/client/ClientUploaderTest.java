@@ -38,11 +38,30 @@ class ClientUploaderTest {
     }
 
     @Test
+    void aMissingItemsRefusalKeepsHowManyAreNeededForTheScreen() {
+        assertTrue(ClientUploader.start(new byte[][]{new byte[Tiler.MAP_BYTES]}, 1, 1));
+        ClientUploader.onAnswer(Result.NO_ITEMS, 4);
+        assertEquals(ClientUploader.State.REFUSED, ClientUploader.state());
+        assertEquals(Result.NO_ITEMS, ClientUploader.refusal());
+        assertEquals(4, ClientUploader.refusalArg());
+        ClientUploader.tick();
+        assertEquals(1, sent.size(), "nothing else is sent after a refusal");
+    }
+
+    @Test
+    void theNoItemsAnswerTellsEmptyMapsFromOtherItems() {
+        var cfg = new dev.lumenmc.maps.Config();
+        assertEquals(4, Limits.noItemsArg(cfg, 4));
+        cfg.costItem = "minecraft:diamond";
+        assertEquals(-4, Limits.noItemsArg(cfg, 4));
+    }
+
+    @Test
     void sendsTwoChunksPerTickThenCommits() {
         assertTrue(ClientUploader.start(new byte[][]{new byte[Tiler.MAP_BYTES]}, 1, 1));
         ClientUploader.tick();
         assertEquals(1, sent.size(), "nothing but Begin before the server says READY");
-        ClientUploader.onAnswer(Result.READY);
+        ClientUploader.onAnswer(Result.READY, 0);
         ClientUploader.tick();
         assertEquals(1 + ClientUploader.CHUNKS_PER_TICK, sent.size());
         ClientUploader.tick();
@@ -53,7 +72,7 @@ class ClientUploaderTest {
     @Test
     void leavingTheServerMidUploadDoesNotThrowOnTheNextTick() {
         assertTrue(ClientUploader.start(new byte[][]{new byte[Tiler.MAP_BYTES]}, 1, 1));
-        ClientUploader.onAnswer(Result.READY);
+        ClientUploader.onAnswer(Result.READY, 0);
         ClientUploader.tick();
         connected = false; // disconnected: the title screen keeps ticking
         assertDoesNotThrow(ClientUploader::tick);

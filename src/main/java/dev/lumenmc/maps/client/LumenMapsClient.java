@@ -28,7 +28,7 @@ public final class LumenMapsClient implements ClientModInitializer {
         openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.lumenmaps.open",
                 InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));
 
-        ClientPlayNetworking.registerGlobalReceiver(Answer.TYPE, (payload, ctx) -> ctx.client().execute(() -> ClientUploader.onAnswer(payload.result())));
+        ClientPlayNetworking.registerGlobalReceiver(Answer.TYPE, (payload, ctx) -> ctx.client().execute(() -> ClientUploader.onAnswer(payload.result(), payload.arg())));
 
         // a half-sent picture belongs to the connection it started on
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientUploader.reset());

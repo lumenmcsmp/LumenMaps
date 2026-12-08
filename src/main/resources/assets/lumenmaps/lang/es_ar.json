@@ -38,6 +38,8 @@
   "lumenmaps.screen.sending": "Enviando... %s%%",
   "lumenmaps.screen.created": "Mapas creados, mirá tu inventario",
   "lumenmaps.screen.refused": "El servidor rechazó el pedido (mirá el chat)",
+  "lumenmaps.screen.no_empty_maps": "Te faltan mapas vacíos: necesitás %1$s. No se creó nada",
+  "lumenmaps.screen.no_cost_items": "No te alcanza para pagar: cuesta %1$s (mirá el chat). No se creó nada",
   "lumenmaps.screen.maps_count": "%1$d mapas (%2$dx%3$d)",
   "lumenmaps.error.type": "no es una imagen, o es un formato no soportado",
   "lumenmaps.error.too_big": "el archivo es demasiado grande",

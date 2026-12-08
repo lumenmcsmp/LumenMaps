@@ -6,6 +6,7 @@ import dev.lumenmc.maps.client.ClientUploader;
 import dev.lumenmc.maps.client.ImageSource;
 import dev.lumenmc.maps.core.ImageFit;
 import dev.lumenmc.maps.core.Quantizer;
+import dev.lumenmc.maps.core.Result;
 import dev.lumenmc.maps.core.Tiler;
 import dev.lumenmc.ui.screen.LumenScreen;
 import dev.lumenmc.ui.widget.Widgets;
@@ -199,6 +200,13 @@ public final class ImageScreen extends LumenScreen {
         ClientUploader.start(Tiler.split(canvas, gw, gh), gw, gh);
     }
 
+    private static Component refusedLine() {
+        if (ClientUploader.refusal() != Result.NO_ITEMS) return Component.translatable("lumenmaps.screen.refused");
+        int n = ClientUploader.refusalArg();
+        return n > 0 ? Component.translatable("lumenmaps.screen.no_empty_maps", n)
+                : Component.translatable("lumenmaps.screen.no_cost_items", -n);
+    }
+
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float dt) {
         super.extractRenderState(g, mx, my, dt);
@@ -211,12 +219,12 @@ public final class ImageScreen extends LumenScreen {
         if (st == ClientUploader.State.SENDING || st == ClientUploader.State.WAITING) {
             line = Component.translatable("lumenmaps.screen.sending", ClientUploader.percent());
         } else if (st == ClientUploader.State.DONE) line = Component.translatable("lumenmaps.screen.created");
-        else if (st == ClientUploader.State.REFUSED) line = Component.translatable("lumenmaps.screen.refused");
+        else if (st == ClientUploader.State.REFUSED) line = refusedLine();
         else if (!status.isEmpty()) line = Component.literal(status);
         else if (building) line = Component.translatable("lumenmaps.screen.rendering");
         else if (image == null) line = Component.translatable("lumenmaps.screen.no_image");
         else line = Component.translatable("lumenmaps.screen.maps_count", gridW * gridH, gridW, gridH);
-        g.centeredText(this.font, line, this.width / 2, bottom + 6, 0xFFFFFFFF);
+        g.centeredText(this.font, line, this.width / 2, bottom + 6, st == ClientUploader.State.REFUSED ? 0xFFFF6B6B : 0xFFFFFFFF);
         g.centeredText(this.font, Component.translatable("lumenmaps.screen.drop_hint"), this.width / 2, bottom + 18, 0xFF9A9A9A);
 
         if (areaH < 20) return;

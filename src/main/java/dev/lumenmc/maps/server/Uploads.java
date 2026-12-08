@@ -47,7 +47,8 @@ public final class Uploads {
     /** Answers the player: chat text in their language, plus the packet the client screen waits for. */
     private static Result refuse(ServerPlayer p, Result r, Object... args) {
         p.sendSystemMessage(net.minecraft.network.chat.Component.literal(Lang.tr(lang(p), r.langKey(), args)));
-        send(p, r, 0);
+        // the screen shows how many are needed; for NO_ITEMS the first argument is the total cost
+        send(p, r, r == Result.NO_ITEMS ? Limits.noItemsArg(Config.INSTANCE, (int) args[0]) : 0);
         return r;
     }
 
@@ -60,7 +61,7 @@ public final class Uploads {
     }
 
     public static boolean isFree(ServerPlayer p, Config cfg) {
-        return cfg.isFree() || Perms.has(p, cfg.freePermission, cfg.freeOpLevel);
+        return cfg.isFree() || Perms.granted(p, cfg.freePermission);
     }
 
     /** Dry run of the rules that need no data: enabled, permission, size, quota, rate, cost. */

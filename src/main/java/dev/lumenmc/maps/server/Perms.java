@@ -13,6 +13,7 @@ import java.lang.reflect.Method;
  */
 public final class Perms {
     private static Method lucko;
+    private static Method luckoExplicit;
     private static boolean looked;
 
     private Perms() {}
@@ -30,6 +31,17 @@ public final class Perms {
         return opLevelOf(p) >= opLevel;
     }
 
+    /** True only when a permission mod grants the node. There is no op fallback: without such a mod nobody has it. */
+    public static boolean granted(ServerPlayer p, String node) {
+        luckoMethod();
+        if (luckoExplicit == null || node == null || node.isBlank()) return false;
+        try {
+            return (boolean) luckoExplicit.invoke(null, p, node, false);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     /** 0 (nothing) to 4 (owner), from vanilla permissions. */
     public static int opLevelOf(ServerPlayer p) {
         Permission[] levels = {Permissions.COMMANDS_MODERATOR, Permissions.COMMANDS_GAMEMASTER, Permissions.COMMANDS_ADMIN, Permissions.COMMANDS_OWNER};
@@ -45,8 +57,9 @@ public final class Perms {
         try {
             Class<?> c = Class.forName("me.lucko.fabric.api.permissions.v0.Permissions");
             lucko = c.getMethod("check", net.minecraft.world.entity.Entity.class, String.class, int.class);
+            luckoExplicit = c.getMethod("check", net.minecraft.world.entity.Entity.class, String.class, boolean.class);
         } catch (Throwable t) {
-            lucko = null;
+            // whichever was found stays usable
         }
         return lucko;
     }

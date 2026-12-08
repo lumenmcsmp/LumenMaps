@@ -13,6 +13,8 @@ Turn any picture into Minecraft maps, like Image2Map but simpler. Pick an image,
 3. Choose width and height (1 to 5 maps), how to fit (keep proportions with empty bars, crop to fill, or stretch) and dithering on/off. The preview shows exactly what the maps will look like.
 4. **Create maps.** Your client converts the picture to map colors itself and sends it in small chunks. The server checks everything and gives you the maps, named `Image column,row` ("Image 1,1" is the top-left tile). Hang them in item frames left to right, top to bottom.
 
+Each map costs one empty map by default, ops included. Without enough of them nothing is created or taken, and the screen says how many you need.
+
 Maps are locked and do not track a position, so they never repaint themselves from the world.
 
 ## Requirements
@@ -31,7 +33,7 @@ Maps are locked and do not track a position, so they never repaint themselves fr
 | `costItem` / `costPerMap` | `minecraft:map` / `1` | Charged per map created (default: one empty map each). Empty item or 0 = free |
 | `permission` | `lumenmaps.use` | Permission node (LuckPerms etc.) to create maps |
 | `permissionOpLevel` | `0` | Without a permission mod: 0 = everybody, 1-4 = ops of that level |
-| `freePermission` / `freeOpLevel` | `lumenmaps.free` / `2` | Who skips the cost (op level 5 = nobody) |
+| `freePermission` | `lumenmaps.free` | Players explicitly granted this node by a permission mod skip the cost. Being op does not: ops pay too |
 | `uploadTimeoutSeconds` | `60` | A silent upload is dropped |
 
 ## Safety

@@ -38,11 +38,22 @@ public final class ClientUploader {
     private static byte[][] maps;
     private static int next;
     private static int total;
+    private static Result refusal;
+    private static int refusalArg;
 
     private ClientUploader() {}
 
     public static State state() {
         return state;
+    }
+
+    /** Why the last request was refused (meaningful in state REFUSED), and the number that came with it. */
+    public static Result refusal() {
+        return refusal;
+    }
+
+    public static int refusalArg() {
+        return refusalArg;
     }
 
     public static boolean busy() {
@@ -75,13 +86,15 @@ public final class ClientUploader {
     }
 
     /** The server's answer to Begin or Commit. */
-    public static void onAnswer(Result r) {
+    public static void onAnswer(Result r, int arg) {
         if (r == Result.READY && state == State.WAITING) state = State.SENDING;
         else if (r == Result.OK) {
             state = State.DONE;
             maps = null;
         } else if (r != Result.READY) {
             state = State.REFUSED;
+            refusal = r;
+            refusalArg = arg;
             maps = null;
         }
     }

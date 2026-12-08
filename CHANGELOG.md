@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+- Ops now pay the cost too (one empty map per created map by default). The `freeOpLevel` option is gone (an old value in the config is ignored and removed); only an explicit `lumenmaps.free` grant from a permission mod skips the cost.
+- The screen says how many empty maps are needed when you do not have enough, instead of only "see chat". Nothing is created or taken in that case.
+
 ## 0.1.1
 - Fix: dithering no longer tints the area after a saturated color the map palette cannot reach (error is now computed from clamped values).
 - Fix: a broken `config/lumenmaps.json` is no longer overwritten with defaults; it stays as is and a copy is saved as `lumenmaps.json.broken`.

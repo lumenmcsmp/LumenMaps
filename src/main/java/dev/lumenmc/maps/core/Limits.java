@@ -40,6 +40,12 @@ public final class Limits {
         return out;
     }
 
+    /** What the NO_ITEMS answer carries: the total cost, positive when it is paid in empty maps, negative for another item. */
+    public static int noItemsArg(Config cfg, int cost) {
+        String item = cfg.costItem.trim();
+        return item.equals("minecraft:map") || item.equals("map") ? cost : -cost;
+    }
+
     /** Total items to charge. Overflow-safe. */
     public static int totalCost(Config cfg, int mapCount) {
         if (cfg.isFree()) return 0;
