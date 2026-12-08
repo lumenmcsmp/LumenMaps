@@ -32,7 +32,8 @@ public final class Quantizer {
                 out[y * w + x] = m;
                 if (!dither) continue;
                 int c = MapPalette.rgb(m);
-                float er = r - (c >> 16 & 255), eg = g - (c >> 8 & 255), eb = b - (c & 255);
+                // error from the clamped values: colors outside the palette's reach must not pile up and bleed into later pixels
+                float er = ri - (c >> 16 & 255), eg = gi - (c >> 8 & 255), eb = bi - (c & 255);
                 spread(cur, e + 3, er, eg, eb, 7f / 16);
                 spread(next, e - 3, er, eg, eb, 3f / 16);
                 spread(next, e, er, eg, eb, 5f / 16);

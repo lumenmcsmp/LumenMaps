@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1
+- Fix: dithering no longer tints the area after a saturated color the map palette cannot reach (error is now computed from clamped values).
+- Fix: a broken `config/lumenmaps.json` is no longer overwritten with defaults; it stays as is and a copy is saved as `lumenmaps.json.broken`.
+- Fix: leaving the server in the middle of an upload no longer throws on the title screen (the upload is dropped on disconnect).
+- Only `https://` links are downloaded (plain `http://` is refused), and a download that drips bytes is cut after 45 seconds.
+- A system without the file window (no java.desktop or no display) now shows a clear message instead of doing nothing; the window no longer blocks the preview worker.
+- The screen no longer shows the "created" or "refused" line from the previous visit.
+- Server: a dead player cannot receive maps; the hourly quota no longer grows without bound when the limit is off.
+
 ## 0.1.0
 - First release: choose an image (file window, path, https link or drag and drop), size 1x1 to 5x5, fit / crop / stretch, dithering, preview in map colors.
 - Client quantizes to the map palette and uploads in chunks; the server validates and delivers locked, numbered filled maps ("Image column,row").

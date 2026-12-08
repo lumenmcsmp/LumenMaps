@@ -15,6 +15,25 @@ public final class ClientUploader {
     /** Well under the server's per-tick limit. */
     static final int CHUNKS_PER_TICK = 2;
 
+    /** The wire, swappable so the state machine can be tested without a connection. */
+    interface Wire {
+        boolean canSend(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<?> type);
+
+        void send(net.minecraft.network.protocol.common.custom.CustomPacketPayload payload);
+    }
+
+    static Wire wire = new Wire() {
+        @Override
+        public boolean canSend(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<?> type) {
+            return ClientPlayNetworking.canSend(type);
+        }
+
+        @Override
+        public void send(net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
+            ClientPlayNetworking.send(payload);
+        }
+    };
+
     private static State state = State.IDLE;
     private static byte[][] maps;
     private static int next;
@@ -36,17 +55,17 @@ public final class ClientUploader {
     }
 
     public static boolean start(byte[][] tiles, int gridW, int gridH) {
-        if (busy() || !ClientPlayNetworking.canSend(BeginUpload.TYPE)) return false;
+        if (busy() || !wire.canSend(BeginUpload.TYPE)) return false;
         maps = tiles;
         next = 0;
         total = Limits.totalChunks(gridW, gridH);
         state = State.WAITING;
-        ClientPlayNetworking.send(new BeginUpload(gridW, gridH));
+        wire.send(new BeginUpload(gridW, gridH));
         return true;
     }
 
     public static void cancel() {
-        if (busy() && ClientPlayNetworking.canSend(CancelUpload.TYPE)) ClientPlayNetworking.send(CancelUpload.INSTANCE);
+        if (busy() && wire.canSend(CancelUpload.TYPE)) wire.send(CancelUpload.INSTANCE);
         reset();
     }
 
@@ -69,11 +88,16 @@ public final class ClientUploader {
 
     public static void tick() {
         if (state != State.SENDING || maps == null) return;
+        // left the world (or the server went away) mid-upload: sending now would throw on the title screen
+        if (!wire.canSend(UploadChunk.TYPE)) {
+            reset();
+            return;
+        }
         for (int i = 0; i < CHUNKS_PER_TICK && next < total; i++, next++) {
-            ClientPlayNetworking.send(new UploadChunk(next, Limits.chunkOf(maps[next / Limits.CHUNKS_PER_MAP], next % Limits.CHUNKS_PER_MAP)));
+            wire.send(new UploadChunk(next, Limits.chunkOf(maps[next / Limits.CHUNKS_PER_MAP], next % Limits.CHUNKS_PER_MAP)));
         }
         if (next >= total) {
-            ClientPlayNetworking.send(CommitUpload.INSTANCE);
+            wire.send(CommitUpload.INSTANCE);
             state = State.WAITING; // now waiting for OK
         }
     }

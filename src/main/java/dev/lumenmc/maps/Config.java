@@ -39,22 +39,36 @@ public final class Config {
 
     /** Loads (and rewrites, so new options show up) the config file; falls back to defaults when it is unreadable. */
     public static void load() {
-        Path path = FabricLoader.getInstance().getConfigDir().resolve("lumenmaps.json");
+        INSTANCE = load(FabricLoader.getInstance().getConfigDir().resolve("lumenmaps.json"));
+    }
+
+    /** A file that cannot be parsed is left exactly as the user wrote it (defaults are used, a copy goes to .broken); it is never overwritten. */
+    static Config load(Path path) {
         Config c = null;
+        boolean broken = false;
         try {
-            if (Files.exists(path)) c = GSON.fromJson(Files.readString(path), Config.class);
+            if (Files.exists(path)) {
+                c = GSON.fromJson(Files.readString(path), Config.class);
+            }
         } catch (Exception e) {
-            LumenMaps.LOGGER.error("Bad config {}, using defaults", path, e);
+            broken = true;
+            LumenMaps.LOGGER.error("Bad config {} (left untouched, using defaults until it is fixed)", path, e);
+            try {
+                Files.copy(path, path.resolveSibling(path.getFileName() + ".broken"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (Exception ignored) {
+                // the original stays where it is anyway
+            }
         }
         if (c == null) c = new Config();
         c.fix();
-        INSTANCE = c;
+        if (broken) return c;
         try {
             Files.createDirectories(path.getParent());
             Files.writeString(path, GSON.toJson(c));
         } catch (Exception e) {
             LumenMaps.LOGGER.error("Could not save {}", path, e);
         }
+        return c;
     }
 
     /** Repairs values a hand edit can break. */

@@ -195,4 +195,51 @@ class CoreTest {
         for (Result r : Result.values()) assertEquals(r, Result.fromCode(r.ordinal()));
         assertEquals(Result.INVALID, Result.fromCode(99));
     }
+
+    @Test
+    void ditherErrorDoesNotPileUpOnColorsOutsideThePalette() {
+        // saturated colors the palette cannot reach used to accumulate error without bound and tint the next region
+        int w = 128, h = 8;
+        int[] px = new int[w * h];
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) px[y * w + x] = x < 64 ? 0xFF0000FF : 0xFF808080;
+        byte[] q = Quantizer.quantize(px, w, h, true);
+        long r = 0, g = 0, b = 0;
+        int n = 0;
+        for (int y = 0; y < h; y++) for (int x = 64; x < 72; x++) {
+            int c = MapPalette.rgb(q[y * w + x]);
+            r += c >> 16 & 255;
+            g += c >> 8 & 255;
+            b += c & 255;
+            n++;
+        }
+        assertTrue(Math.abs(r / n - 128) < 10 && Math.abs(g / n - 128) < 10 && Math.abs(b / n - 128) < 10,
+                "grey right after blue must stay grey, got " + r / n + "," + g / n + "," + b / n);
+    }
+
+    @Test
+    void quotaDoesNotGrowWhenTheLimitIsOff() {
+        HourlyQuota q = new HourlyQuota();
+        UUID u = UUID.randomUUID();
+        for (int i = 0; i < 100; i++) q.record(u, 1, i * Limits.HOUR_MS / 2);
+        assertTrue(q.entries(u) <= 3, "old entries must be pruned, have " + q.entries(u));
+    }
+
+    @Test
+    void brokenConfigIsNeverOverwritten(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        java.nio.file.Path f = dir.resolve("lumenmaps.json");
+        String mine = "{ \"maxMapsPerImage\": 9, oops this is not json";
+        java.nio.file.Files.writeString(f, mine);
+        Config c = Config.load(f);
+        assertEquals(25, c.maxMapsPerImage, "defaults while broken");
+        assertEquals(mine, java.nio.file.Files.readString(f), "the user's file must stay as it was");
+        assertEquals(mine, java.nio.file.Files.readString(dir.resolve("lumenmaps.json.broken")));
+        // a good file is read, repaired in memory and a missing one is created with defaults
+        java.nio.file.Files.writeString(f, "{\"maxMapsPerImage\": 9, \"costItem\": null}");
+        c = Config.load(f);
+        assertEquals(9, c.maxMapsPerImage);
+        assertEquals("", c.costItem);
+        java.nio.file.Path fresh = dir.resolve("sub").resolve("lumenmaps.json");
+        Config.load(fresh);
+        assertTrue(java.nio.file.Files.exists(fresh));
+    }
 }

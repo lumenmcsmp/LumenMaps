@@ -30,6 +30,9 @@ public final class LumenMapsClient implements ClientModInitializer {
 
         ClientPlayNetworking.registerGlobalReceiver(Answer.TYPE, (payload, ctx) -> ctx.client().execute(() -> ClientUploader.onAnswer(payload.result())));
 
+        // a half-sent picture belongs to the connection it started on
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientUploader.reset());
+
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registry) ->
                 dispatcher.register(ClientCommands.literal("lumenmaps").executes(c -> {
                     pendingOpen = true; // the chat screen closes after the command, so open ours on the next tick

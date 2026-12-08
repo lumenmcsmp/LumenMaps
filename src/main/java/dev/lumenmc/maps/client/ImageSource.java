@@ -24,6 +24,13 @@ import java.util.Locale;
 public final class ImageSource {
     public static final long MAX_BYTES = 32L * 1024 * 1024;
     public static final long MAX_PIXELS = 16L * 1024 * 1024;
+    /** A download that is still running after this long is cut, however slowly the server drips bytes. */
+    static final long DOWNLOAD_DEADLINE_SECONDS = 45;
+    private static final java.util.concurrent.ScheduledExecutorService WATCHDOG = java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
+        Thread t = new Thread(r, "LumenMaps download watchdog");
+        t.setDaemon(true);
+        return t;
+    });
 
     public record Loaded(int[] argb, int w, int h) {}
 
@@ -45,7 +52,7 @@ public final class ImageSource {
         if (s.isEmpty()) throw new LoadException("not_found");
         String low = s.toLowerCase(Locale.ROOT);
         byte[] data;
-        if (low.startsWith("http://") || low.startsWith("https://")) data = download(s);
+        if (low.startsWith("https://")) data = download(s);
         else if (low.contains("://") && !low.startsWith("file:")) throw new LoadException("url");
         else data = read(s);
         return decode(data);
@@ -72,11 +79,29 @@ public final class ImageSource {
             HttpClient c = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).connectTimeout(Duration.ofSeconds(10)).build();
             HttpResponse<InputStream> r = c.send(HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(20)).GET().build(),
                     HttpResponse.BodyHandlers.ofInputStream());
-            if (r.statusCode() / 100 != 2) throw new LoadException("network");
+            if (r.statusCode() / 100 != 2) {
+                r.body().close();
+                throw new LoadException("network");
+            }
+            if (r.headers().firstValueAsLong("content-length").orElse(0) > MAX_BYTES) {
+                r.body().close();
+                throw new LoadException("too_big");
+            }
+            // the request timeout only covers the headers: close the stream ourselves when the whole body takes too long
+            var cut = WATCHDOG.schedule(() -> {
+                try {
+                    r.body().close();
+                } catch (IOException ignored) {
+                    // already closed
+                }
+            }, DOWNLOAD_DEADLINE_SECONDS, java.util.concurrent.TimeUnit.SECONDS);
             try (InputStream in = r.body()) {
                 byte[] data = in.readNBytes((int) MAX_BYTES + 1);
                 if (data.length > MAX_BYTES) throw new LoadException("too_big");
+                if (cut.isDone()) throw new LoadException("network");
                 return data;
+            } finally {
+                cut.cancel(false);
             }
         } catch (LoadException e) {
             throw e;

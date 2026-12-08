@@ -9,7 +9,7 @@ Turn any picture into Minecraft maps, like Image2Map but simpler. Pick an image,
 
 ## How to use
 1. Bind a key in Controls > LumenMaps > "Open image to maps" (no default key), or type `/lumenmaps`.
-2. Choose the image: **Browse...** (your system's file window), paste a file path or an `https://` link and press **Load**, or drag an image file onto the window. png, jpg, gif (first frame), bmp and tga work. The mod only reads the file you pick; it never writes anywhere.
+2. Choose the image: **Browse...** (your system's file window), paste a file path or an `https://` link (plain `http://` is refused; files and downloads up to 32 MB) and press **Load**, or drag an image file onto the window. png, jpg, gif (first frame), bmp and tga work. The mod only reads the file you pick; it never writes anywhere.
 3. Choose width and height (1 to 5 maps), how to fit (keep proportions with empty bars, crop to fill, or stretch) and dithering on/off. The preview shows exactly what the maps will look like.
 4. **Create maps.** Your client converts the picture to map colors itself and sends it in small chunks. The server checks everything and gives you the maps, named `Image column,row` ("Image 1,1" is the top-left tile). Hang them in item frames left to right, top to bottom.
 
@@ -21,7 +21,7 @@ Maps are locked and do not track a position, so they never repaint themselves fr
 - If the system file window does not open on your setup (no desktop Java module or no display), paste the path or drop the file instead.
 
 ## Server config
-`config/lumenmaps.json`, read when the server starts:
+`config/lumenmaps.json`, read when the server starts (a file with broken JSON is left untouched, defaults apply and a copy is saved as `lumenmaps.json.broken`):
 
 | Option | Default | Meaning |
 |---|---|---|

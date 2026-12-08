@@ -54,6 +54,7 @@ public final class ImageScreen extends LumenScreen {
 
     public ImageScreen(Screen parent) {
         super(Component.translatable("lumenmaps.screen.title"), parent);
+        if (!ClientUploader.busy()) ClientUploader.reset(); // forget "created" / "refused" from the last time
     }
 
     @Override
@@ -125,15 +126,21 @@ public final class ImageScreen extends LumenScreen {
     }
 
     private void browse() {
-        WORKER.execute(() -> {
-            String picked = dev.lumenmc.maps.client.FilePicker.pick(Component.translatable("lumenmaps.screen.title").getString());
-            String p = picked;
-            if (p == null) return;
+        String title = Component.translatable("lumenmaps.screen.title").getString();
+        // its own thread: the system dialog blocks until the player closes it, and the worker must stay free for the preview
+        Thread t = new Thread(() -> {
+            var pick = dev.lumenmc.maps.client.FilePicker.choose(title);
             Minecraft.getInstance().execute(() -> {
-                source.setValue(p);
-                loadFromBox();
+                if (pick.outcome() == dev.lumenmc.maps.client.FilePicker.Outcome.UNAVAILABLE) {
+                    status = Component.translatable("lumenmaps.error.no_picker").getString();
+                } else if (pick.path() != null) {
+                    source.setValue(pick.path());
+                    loadFromBox();
+                }
             });
-        });
+        }, "LumenMaps file picker");
+        t.setDaemon(true);
+        t.start();
     }
 
     @Override

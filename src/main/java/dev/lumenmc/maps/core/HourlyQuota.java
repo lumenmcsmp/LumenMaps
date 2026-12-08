@@ -28,6 +28,7 @@ public final class HourlyQuota {
     }
 
     public void record(UUID who, int maps, long nowMs) {
+        usedNow(who, nowMs); // prune old entries here too: with the limit off remaining() is never called and the queue would grow forever
         used.computeIfAbsent(who, k -> new ArrayDeque<>()).addLast(new Entry(nowMs, maps));
     }
 
@@ -36,6 +37,11 @@ public final class HourlyQuota {
         usedNow(who, nowMs);
         ArrayDeque<Entry> q = used.get(who);
         return q == null || q.isEmpty() ? 0 : Limits.HOUR_MS - (nowMs - q.peekFirst().timeMs);
+    }
+
+    public int entries(UUID who) {
+        ArrayDeque<Entry> q = used.get(who);
+        return q == null ? 0 : q.size();
     }
 
     public void forget(UUID who) {

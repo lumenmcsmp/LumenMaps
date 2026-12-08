@@ -42,6 +42,7 @@
   "lumenmaps.error.type": "not an image, or a format that is not supported",
   "lumenmaps.error.too_big": "the file is too big",
   "lumenmaps.error.not_found": "file not found",
-  "lumenmaps.error.url": "only http:// and https:// links work",
+  "lumenmaps.error.url": "only https:// links work",
+  "lumenmaps.error.no_picker": "the file window is not available here, paste the path or drop the file onto this window",
   "lumenmaps.error.network": "network error"
 }

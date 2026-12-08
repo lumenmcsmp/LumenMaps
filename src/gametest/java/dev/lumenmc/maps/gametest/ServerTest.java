@@ -240,5 +240,15 @@ public class ServerTest implements ModInitializer {
         check(Uploads.hasUpload(f), "upload survives a short pause");
         Uploads.expire(server, now + 120_000);
         check(!Uploads.hasUpload(f), "upload dropped after the timeout");
+
+        // 15. dead players get no maps and pay nothing
+        ServerPlayer g = player("Gus");
+        g.getInventory().add(new ItemStack(Items.MAP, 5));
+        now += 5000;
+        check(Uploads.begin(g, 1, 1, now) == Result.READY, "begin ok (dead player case)");
+        check(upload(g, picture(1), 1, 1) == Result.OK, "chunks ok (dead player case)");
+        g.setHealth(0f);
+        check(Uploads.commit(g, now) == Result.NO_UPLOAD, "commit from a dead player is dropped");
+        check(count(g, Items.FILLED_MAP) == 0 && count(g, Items.MAP) == 5 && !Uploads.hasUpload(g), "dead player: no maps, no charge, no session");
     }
 }
