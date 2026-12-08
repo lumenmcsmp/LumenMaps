@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "lumenmaps-gametest",
+  "version": "1.0.0",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.lumenmc.maps.gametest.ServerTest"]
+  },
+  "depends": {"lumenmaps": "*"}
+}

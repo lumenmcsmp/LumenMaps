@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "lumenmaps",
+  "version": "${version}",
+  "name": "LumenMaps",
+  "description": "Turn any picture into Minecraft maps. Pick an image, choose the size and preview it with the map palette; the server checks permission and cost, then hands you the numbered maps.\n\nReport issues to: https://github.com/lumenmcsmp/LumenMaps/issues",
+  "authors": [
+    "LumenMC"
+  ],
+  "contact": {
+    "homepage": "https://github.com/lumenmcsmp/LumenMaps",
+    "sources": "https://github.com/lumenmcsmp/LumenMaps",
+    "issues": "https://github.com/lumenmcsmp/LumenMaps/issues"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.lumenmc.maps.LumenMaps"
+    ],
+    "client": [
+      "dev.lumenmc.maps.client.LumenMapsClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "~26.3-",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "recommends": {
+    "lumenui": ">=0.3.0"
+  },
+  "icon": "assets/lumenmaps/icon.png"
+}

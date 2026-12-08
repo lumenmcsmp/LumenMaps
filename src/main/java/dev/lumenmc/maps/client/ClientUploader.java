@@ -1,0 +1,80 @@
+package dev.lumenmc.maps.client;
+
+import dev.lumenmc.maps.core.Limits;
+import dev.lumenmc.maps.core.Result;
+import dev.lumenmc.maps.net.BeginUpload;
+import dev.lumenmc.maps.net.CancelUpload;
+import dev.lumenmc.maps.net.CommitUpload;
+import dev.lumenmc.maps.net.UploadChunk;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+
+/** Sends the quantized maps to the server a few chunks per tick, after the server said READY. */
+public final class ClientUploader {
+    public enum State { IDLE, WAITING, SENDING, DONE, REFUSED }
+
+    /** Well under the server's per-tick limit. */
+    static final int CHUNKS_PER_TICK = 2;
+
+    private static State state = State.IDLE;
+    private static byte[][] maps;
+    private static int next;
+    private static int total;
+
+    private ClientUploader() {}
+
+    public static State state() {
+        return state;
+    }
+
+    public static boolean busy() {
+        return state == State.WAITING || state == State.SENDING;
+    }
+
+    /** 0..100 */
+    public static int percent() {
+        return total == 0 ? 0 : next * 100 / total;
+    }
+
+    public static boolean start(byte[][] tiles, int gridW, int gridH) {
+        if (busy() || !ClientPlayNetworking.canSend(BeginUpload.TYPE)) return false;
+        maps = tiles;
+        next = 0;
+        total = Limits.totalChunks(gridW, gridH);
+        state = State.WAITING;
+        ClientPlayNetworking.send(new BeginUpload(gridW, gridH));
+        return true;
+    }
+
+    public static void cancel() {
+        if (busy() && ClientPlayNetworking.canSend(CancelUpload.TYPE)) ClientPlayNetworking.send(CancelUpload.INSTANCE);
+        reset();
+    }
+
+    public static void reset() {
+        state = State.IDLE;
+        maps = null;
+    }
+
+    /** The server's answer to Begin or Commit. */
+    public static void onAnswer(Result r) {
+        if (r == Result.READY && state == State.WAITING) state = State.SENDING;
+        else if (r == Result.OK) {
+            state = State.DONE;
+            maps = null;
+        } else if (r != Result.READY) {
+            state = State.REFUSED;
+            maps = null;
+        }
+    }
+
+    public static void tick() {
+        if (state != State.SENDING || maps == null) return;
+        for (int i = 0; i < CHUNKS_PER_TICK && next < total; i++, next++) {
+            ClientPlayNetworking.send(new UploadChunk(next, Limits.chunkOf(maps[next / Limits.CHUNKS_PER_MAP], next % Limits.CHUNKS_PER_MAP)));
+        }
+        if (next >= total) {
+            ClientPlayNetworking.send(CommitUpload.INSTANCE);
+            state = State.WAITING; // now waiting for OK
+        }
+    }
+}
