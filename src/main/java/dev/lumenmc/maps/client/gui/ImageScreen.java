@@ -64,7 +64,8 @@ public final class ImageScreen extends LumenScreen {
         int bw = Math.min(this.width - 20, 360);
         int left = (this.width - bw) / 2;
         int y = 30;
-        source = new EditBox(this.font, left, y, bw - 150, 20, Component.translatable("lumenmaps.screen.source"));
+        closed = false;
+        source = new EditBox(this.font, left, y, Math.max(40, bw - 150), 20, Component.translatable("lumenmaps.screen.source"));
         source.setMaxLength(1024);
         source.setHint(Component.translatable("lumenmaps.screen.source_hint"));
         source.setValue(lastSource);
@@ -96,6 +97,8 @@ public final class ImageScreen extends LumenScreen {
         return true;
     }
 
+    private boolean closed;
+
     private void loadFromBox() {
         String text = source.getValue();
         lastSource = text;
@@ -116,6 +119,7 @@ public final class ImageScreen extends LumenScreen {
             String e = err;
             Minecraft.getInstance().execute(() -> {
                 busyLoading = false;
+                if (closed) return; // the player left meanwhile: a preview now would register a texture nobody releases
                 if (l == null) {
                     status = Component.translatable("lumenmaps.screen.error", e).getString();
                     return;
@@ -271,6 +275,7 @@ public final class ImageScreen extends LumenScreen {
 
     @Override
     public void removed() {
+        closed = true;
         generation.incrementAndGet();
         closeTexture();
         super.removed();

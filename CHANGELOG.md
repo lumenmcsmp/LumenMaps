@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.3
+- Fixed: if you died while the last chunk was travelling, the server dropped the upload without answering and the screen kept saying "sending" until you left it. It now answers, so the screen can be used again.
+- Fixed: closing the screen while an image was still loading could leave a preview texture registered that nobody released.
+- The source box no longer gets a negative width on a very narrow window.
+
 ## 0.2.2
 - Created maps no longer carry a custom name ("Image x,y"); they are plain filled maps. Delivery order and the chat message (first map = top-left corner, left to right, top to bottom) are unchanged.
 

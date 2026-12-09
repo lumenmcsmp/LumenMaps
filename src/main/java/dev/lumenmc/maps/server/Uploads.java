@@ -135,7 +135,10 @@ public final class Uploads {
         UploadSession s = a.session;
         Config cfg = Config.INSTANCE;
         // a dead player's inventory is already gone: maps handed over now would vanish with the old body
-        if (!p.isAlive()) return Result.NO_UPLOAD;
+        if (!p.isAlive()) {
+            send(p, Result.NO_UPLOAD, 0); // the screen is waiting for an answer: without one it would wait for ever
+            return Result.NO_UPLOAD;
+        }
         if (!s.isComplete()) return refuse(p, Result.INVALID);
         // everything may have changed while the chunks travelled: check it all again
         int w = s.gridW, h = s.gridH;
