@@ -63,10 +63,9 @@ public final class Delivery {
         p.getInventory().setChanged();
     }
 
-    /** One locked, position-less filled map per tile, named "Image column,row" and handed over in order. */
+    /** One locked, position-less filled map per tile, unnamed, handed over in order (left to right, top to bottom). */
     public static List<ItemStack> createMaps(ServerPlayer p, byte[][] maps, int gridW, int gridH) {
         ServerLevel level = p.level();
-        String lang = p.clientInformation().language();
         List<ItemStack> out = new ArrayList<>();
         for (int i = 0; i < maps.length; i++) {
             ItemStack stack = MapItem.create(level, 0, 0, (byte) 0, false, false);
@@ -76,9 +75,6 @@ public final class Delivery {
             System.arraycopy(maps[i], 0, locked.colors, 0, Tiler.MAP_BYTES);
             level.setMapData(id, locked);
             locked.setDirty();
-            int col = i % gridW + 1, row = i / gridW + 1;
-            stack.set(DataComponents.CUSTOM_NAME,
-                    Component.literal(Lang.tr(lang, "lumenmaps.item.name", col, row)).withStyle(s -> s.withItalic(false)));
             out.add(stack);
         }
         return out;

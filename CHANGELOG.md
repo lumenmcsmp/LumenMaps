@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.2
+- Created maps no longer carry a custom name ("Image x,y"); they are plain filled maps. Delivery order and the chat message (first map = top-left corner, left to right, top to bottom) are unchanged.
+
 ## 0.2.1
 - Ops create maps for free again (`freeOpLevel`, default 2). Everybody else still pays one empty map per map; the `lumenmaps.free` node keeps working.
 - The screen shows "free" or the number of empty maps needed before creating (new ids `lumenmaps:cost_request_v1` / `cost_v1`).

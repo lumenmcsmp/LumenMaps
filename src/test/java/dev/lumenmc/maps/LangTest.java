@@ -44,7 +44,6 @@ class LangTest {
             assertNotEquals(r.langKey(), Lang.tr("en_us", r.langKey(), 1, 2), r.name());
             assertNotEquals(r.langKey(), Lang.tr("es_ar", r.langKey(), 1, 2), r.name());
         }
-        assertEquals("Image 2,3", Lang.tr("en_us", "lumenmaps.item.name", 2, 3));
-        assertEquals("Imagen 2,3", Lang.tr("es_ar", "lumenmaps.item.name", 2, 3));
+        assertEquals("lumenmaps.item.name", Lang.tr("en_us", "lumenmaps.item.name"));
     }
 }

@@ -120,7 +120,7 @@ public class ServerTest implements ModInitializer {
         java.util.Set<String> names = new java.util.HashSet<>();
         for (ItemStack st : filled) {
             MapItemSavedData d = MapItem.getSavedData(st, server.overworld());
-            names.add(st.get(DataComponents.CUSTOM_NAME).getString());
+            names.add(String.valueOf(st.get(DataComponents.CUSTOM_NAME)));
             if (d == null) {
                 dataOk = false;
                 continue;
@@ -132,7 +132,7 @@ public class ServerTest implements ModInitializer {
         }
         check(dataOk, "map data equals the uploaded colors");
         check(locked, "maps are locked (never repaint from the world)");
-        check(names.equals(java.util.Set.of("Image 1,1", "Image 2,1")), "maps are named Image column,row: " + names);
+        check(names.equals(java.util.Set.of("null")), "maps carry no custom name: " + names);
 
         // 3. invalid color byte drops the upload
         ServerPlayer b = player("Bob");

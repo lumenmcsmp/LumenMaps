@@ -11,7 +11,7 @@ Turn any picture into Minecraft maps, like Image2Map but simpler. Pick an image,
 1. Bind a key in Controls > LumenMaps > "Open image to maps" (no default key), or type `/lumenmaps`.
 2. Choose the image: **Browse...** (your system's file window), paste a file path or an `https://` link (plain `http://` is refused; files and downloads up to 32 MB) and press **Load**, or drag an image file onto the window. png, jpg, gif (first frame), bmp and tga work. The mod only reads the file you pick; it never writes anywhere.
 3. Choose width and height (1 to 5 maps), how to fit (keep proportions with empty bars, crop to fill, or stretch) and dithering on/off. The preview shows exactly what the maps will look like.
-4. **Create maps.** Your client converts the picture to map colors itself and sends it in small chunks. The server checks everything and gives you the maps, named `Image column,row` ("Image 1,1" is the top-left tile). Hang them in item frames left to right, top to bottom.
+4. **Create maps.** Your client converts the picture to map colors itself and sends it in small chunks. The server checks everything and gives you the maps (plain, unnamed). They arrive in order: the first one is the top-left tile. Hang them in item frames left to right, top to bottom.
 
 Each map costs one empty map by default; ops (level 2 and up) create them for free. The screen says "free" or how many empty maps the chosen size needs. Without enough of them nothing is created or taken.
 
