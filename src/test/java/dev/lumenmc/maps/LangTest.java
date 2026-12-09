@@ -28,6 +28,16 @@ class LangTest {
     }
 
     @Test
+    void clientSideTextsOnlyUseWhatTheGameCanFormat() {
+        // Component.translatable only understands %s; %d would show the raw key text on screen
+        for (String lang : new String[]{"en_us", "es_ar"}) {
+            Lang.load(lang).forEach((k, v) -> {
+                if (k.startsWith("lumenmaps.screen.")) assertFalse(v.matches("(?s).*%(\\d+\\$)?d.*"), k + ": " + v);
+            });
+        }
+    }
+
+    @Test
     void everyResultHasAMessage() {
         for (Result r : Result.values()) {
             if (r == Result.OK) continue;

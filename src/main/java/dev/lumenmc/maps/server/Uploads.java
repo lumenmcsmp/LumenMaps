@@ -8,6 +8,7 @@ import dev.lumenmc.maps.core.Limits;
 import dev.lumenmc.maps.core.Result;
 import dev.lumenmc.maps.core.UploadSession;
 import dev.lumenmc.maps.net.Answer;
+import dev.lumenmc.maps.net.Cost;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -61,7 +62,12 @@ public final class Uploads {
     }
 
     public static boolean isFree(ServerPlayer p, Config cfg) {
-        return cfg.isFree() || Perms.granted(p, cfg.freePermission);
+        return cfg.isFree() || Perms.has(p, cfg.freePermission, cfg.freeOpLevel);
+    }
+
+    /** What the screen announces before creating: nothing for free players, else the configured price per map. */
+    public static Cost cost(ServerPlayer p, Config cfg) {
+        return isFree(p, cfg) ? new Cost(0, "") : new Cost(cfg.costPerMap, cfg.costItem.trim());
     }
 
     /** Dry run of the rules that need no data: enabled, permission, size, quota, rate, cost. */

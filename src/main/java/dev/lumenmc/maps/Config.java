@@ -26,8 +26,10 @@ public final class Config {
     public String permission = "lumenmaps.use";
     /** Without a permission mod: minimum op level (0 = everybody, 1-4 = ops only). */
     public int permissionOpLevel = 0;
-    /** Players explicitly granted this node by a permission mod skip the cost. Op level alone never does. */
+    /** Players with this node (from a permission mod) skip the cost. */
     public String freePermission = "lumenmaps.free";
+    /** Ops of this level or higher create maps for free (2 = gamemasters; 5 = nobody). A permission mod that denies the node wins. */
+    public int freeOpLevel = 2;
     /** An upload that goes quiet for this many seconds is dropped. */
     public int uploadTimeoutSeconds = 60;
 
@@ -78,6 +80,7 @@ public final class Config {
         if (permission == null) permission = "";
         if (freePermission == null) freePermission = "";
         permissionOpLevel = Math.max(0, Math.min(5, permissionOpLevel));
+        freeOpLevel = Math.max(0, Math.min(5, freeOpLevel));
         uploadTimeoutSeconds = Math.max(5, uploadTimeoutSeconds);
     }
 

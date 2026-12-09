@@ -57,6 +57,16 @@ class ClientUploaderTest {
     }
 
     @Test
+    void theCostIsAskedAgainEveryTimeTheScreenOpens() {
+        ClientUploader.onCost(new dev.lumenmc.maps.net.Cost(0, ""));
+        ClientUploader.askCost();
+        assertNull(ClientUploader.cost(), "an old answer is not shown");
+        assertEquals(dev.lumenmc.maps.net.CostRequest.INSTANCE, sent.getLast());
+        ClientUploader.onCost(new dev.lumenmc.maps.net.Cost(1, "minecraft:map"));
+        assertTrue(ClientUploader.cost().inEmptyMaps());
+    }
+
+    @Test
     void sendsTwoChunksPerTickThenCommits() {
         assertTrue(ClientUploader.start(new byte[][]{new byte[Tiler.MAP_BYTES]}, 1, 1));
         ClientUploader.tick();

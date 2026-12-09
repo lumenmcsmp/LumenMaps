@@ -4,6 +4,8 @@ import dev.lumenmc.maps.net.Answer;
 import dev.lumenmc.maps.net.BeginUpload;
 import dev.lumenmc.maps.net.CancelUpload;
 import dev.lumenmc.maps.net.CommitUpload;
+import dev.lumenmc.maps.net.Cost;
+import dev.lumenmc.maps.net.CostRequest;
 import dev.lumenmc.maps.net.UploadChunk;
 import dev.lumenmc.maps.server.Delivery;
 import dev.lumenmc.maps.server.Uploads;
@@ -28,6 +30,11 @@ public final class LumenMaps implements ModInitializer {
         PayloadTypeRegistry.serverboundPlay().register(CommitUpload.TYPE, CommitUpload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(CancelUpload.TYPE, CancelUpload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Answer.TYPE, Answer.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(CostRequest.TYPE, CostRequest.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(Cost.TYPE, Cost.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(CostRequest.TYPE, (p, ctx) -> ctx.server().execute(() -> {
+            if (ServerPlayNetworking.canSend(ctx.player(), Cost.TYPE)) ctx.responseSender().sendPacket(Uploads.cost(ctx.player(), Config.INSTANCE));
+        }));
 
         // each handler hops to the server thread; the rules live in Uploads
         ServerPlayNetworking.registerGlobalReceiver(BeginUpload.TYPE, (p, ctx) -> ctx.server().execute(() ->

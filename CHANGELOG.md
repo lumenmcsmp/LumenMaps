@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+- Ops create maps for free again (`freeOpLevel`, default 2). Everybody else still pays one empty map per map; the `lumenmaps.free` node keeps working.
+- The screen shows "free" or the number of empty maps needed before creating (new ids `lumenmaps:cost_request_v1` / `cost_v1`).
+- Fix: the "N maps (WxH)" line showed raw placeholders.
+
 ## 0.2.0
 - Ops now pay the cost too (one empty map per created map by default). The `freeOpLevel` option is gone (an old value in the config is ignored and removed); only an explicit `lumenmaps.free` grant from a permission mod skips the cost.
 - The screen says how many empty maps are needed when you do not have enough, instead of only "see chat". Nothing is created or taken in that case.

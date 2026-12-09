@@ -5,6 +5,8 @@ import dev.lumenmc.maps.core.Result;
 import dev.lumenmc.maps.net.BeginUpload;
 import dev.lumenmc.maps.net.CancelUpload;
 import dev.lumenmc.maps.net.CommitUpload;
+import dev.lumenmc.maps.net.Cost;
+import dev.lumenmc.maps.net.CostRequest;
 import dev.lumenmc.maps.net.UploadChunk;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
@@ -40,6 +42,7 @@ public final class ClientUploader {
     private static int total;
     private static Result refusal;
     private static int refusalArg;
+    private static Cost cost;
 
     private ClientUploader() {}
 
@@ -54,6 +57,21 @@ public final class ClientUploader {
 
     public static int refusalArg() {
         return refusalArg;
+    }
+
+    /** What a map costs here, or null while unknown (not answered yet, or a server older than 0.2.1). */
+    public static Cost cost() {
+        return cost;
+    }
+
+    public static void onCost(Cost c) {
+        cost = c;
+    }
+
+    /** Forgets the last price and asks the server again (it depends on the player's op level and permissions). */
+    public static void askCost() {
+        cost = null;
+        if (wire.canSend(CostRequest.TYPE)) wire.send(CostRequest.INSTANCE);
     }
 
     public static boolean busy() {

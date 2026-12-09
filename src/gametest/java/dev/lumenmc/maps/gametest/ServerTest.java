@@ -222,16 +222,32 @@ public class ServerTest implements ModInitializer {
         check(upload(d, picture(1), 1, 1) == Result.OK && Uploads.commit(d, now) == Result.OK && count(d, Items.FILLED_MAP) == 1, "free: map delivered");
         cfg.costPerMap = 1;
 
-        // 13. ops pay like everybody else, and a short inventory creates and consumes nothing
-        ServerPlayer e = player("Erin");
-        var nid = new net.minecraft.server.players.NameAndId(e.getGameProfile());
-        server.getPlayerList().op(nid, java.util.Optional.of(net.minecraft.server.permissions.LevelBasedPermissionSet.OWNER), java.util.Optional.empty());
-        check(dev.lumenmc.maps.server.Perms.opLevelOf(e) == 4, "test player really is a level 4 op");
+        // 13. ops create for free; everybody else pays one empty map each, and a short inventory creates and consumes nothing
+        ServerPlayer op = player("Olga");
+        var opId = new net.minecraft.server.players.NameAndId(op.getGameProfile());
+        server.getPlayerList().op(opId, java.util.Optional.of(net.minecraft.server.permissions.LevelBasedPermissionSet.GAMEMASTER), java.util.Optional.empty());
+        check(dev.lumenmc.maps.server.Perms.opLevelOf(op) == 2, "test player really is a level 2 op");
+        check(Uploads.cost(op, cfg).perMap() == 0, "the screen is told it is free for an op");
         now += 5000;
-        check(Uploads.begin(e, 1, 1, now) == Result.NO_ITEMS && !Uploads.hasUpload(e), "op without empty maps is refused");
+        check(Uploads.begin(op, 2, 2, now) == Result.READY && upload(op, picture(4), 2, 2) == Result.OK && Uploads.commit(op, now) == Result.OK,
+                "op without empty maps makes 4");
+        op.getInventory().add(new ItemStack(Items.MAP, 3));
+        now += 5000;
+        check(Uploads.begin(op, 1, 1, now) == Result.READY && upload(op, picture(1), 1, 1) == Result.OK && Uploads.commit(op, now) == Result.OK,
+                "op with empty maps makes one more");
+        check(count(op, Items.MAP) == 3 && count(op, Items.FILLED_MAP) == 5, "op keeps their empty maps");
+        cfg.freeOpLevel = 3;
+        check(Uploads.cost(op, cfg).perMap() == 1, "freeOpLevel above the op's level makes them pay");
+        cfg.freeOpLevel = 2;
+        server.getPlayerList().deop(opId);
+
+        ServerPlayer e = player("Erin");
+        check(Uploads.cost(e, cfg).perMap() == 1 && Uploads.cost(e, cfg).inEmptyMaps(), "the screen is told the price in empty maps");
+        now += 5000;
+        check(Uploads.begin(e, 1, 1, now) == Result.NO_ITEMS && !Uploads.hasUpload(e), "player without empty maps is refused");
         e.getInventory().add(new ItemStack(Items.MAP, 3));
         now += 5000;
-        check(Uploads.begin(e, 2, 2, now) == Result.NO_ITEMS, "op with 3 empty maps cannot make 4");
+        check(Uploads.begin(e, 2, 2, now) == Result.NO_ITEMS, "player with 3 empty maps cannot make 4");
         check(count(e, Items.MAP) == 3 && count(e, Items.FILLED_MAP) == 0, "nothing consumed or created");
         // enough at begin, gone before commit
         e.getInventory().add(new ItemStack(Items.MAP, 1));
@@ -243,9 +259,8 @@ public class ServerTest implements ModInitializer {
         e.getInventory().add(new ItemStack(Items.MAP, 2));
         now += 5000;
         check(Uploads.begin(e, 2, 2, now) == Result.READY && upload(e, picture(4), 2, 2) == Result.OK && Uploads.commit(e, now) == Result.OK,
-                "op with 5 empty maps makes 4");
-        check(count(e, Items.MAP) == 1 && count(e, Items.FILLED_MAP) == 4, "op paid exactly one empty map per map");
-        server.getPlayerList().deop(nid);
+                "player with 5 empty maps makes 4");
+        check(count(e, Items.MAP) == 1 && count(e, Items.FILLED_MAP) == 4, "player paid exactly one empty map per map");
 
         // 14. timeout
         ServerPlayer f = player("Fay");

@@ -13,7 +13,7 @@ Turn any picture into Minecraft maps, like Image2Map but simpler. Pick an image,
 3. Choose width and height (1 to 5 maps), how to fit (keep proportions with empty bars, crop to fill, or stretch) and dithering on/off. The preview shows exactly what the maps will look like.
 4. **Create maps.** Your client converts the picture to map colors itself and sends it in small chunks. The server checks everything and gives you the maps, named `Image column,row` ("Image 1,1" is the top-left tile). Hang them in item frames left to right, top to bottom.
 
-Each map costs one empty map by default, ops included. Without enough of them nothing is created or taken, and the screen says how many you need.
+Each map costs one empty map by default; ops (level 2 and up) create them for free. The screen says "free" or how many empty maps the chosen size needs. Without enough of them nothing is created or taken.
 
 Maps are locked and do not track a position, so they never repaint themselves from the world.
 
@@ -33,11 +33,12 @@ Maps are locked and do not track a position, so they never repaint themselves fr
 | `costItem` / `costPerMap` | `minecraft:map` / `1` | Charged per map created (default: one empty map each). Empty item or 0 = free |
 | `permission` | `lumenmaps.use` | Permission node (LuckPerms etc.) to create maps |
 | `permissionOpLevel` | `0` | Without a permission mod: 0 = everybody, 1-4 = ops of that level |
-| `freePermission` | `lumenmaps.free` | Players explicitly granted this node by a permission mod skip the cost. Being op does not: ops pay too |
+| `freePermission` | `lumenmaps.free` | Players granted this node by a permission mod skip the cost |
+| `freeOpLevel` | `2` | Ops of this level or higher skip the cost (5 = nobody). A permission mod that denies the node wins |
 | `uploadTimeoutSeconds` | `60` | A silent upload is dropped |
 
 ## Safety
-Network ids are versioned (`lumenmaps:begin_v2`, `chunk_v2`, `commit_v2`, `cancel_v2`, `answer_v2`). Chunks are exactly 4096 color bytes, at most 8 per tick per player, one upload at a time, a new upload at most once per second. Every byte must be a real map color, all chunks must be present, and permission, size, quota and cost are checked again at commit. Any violation drops the upload and tells the player in English or Spanish (by their game language).
+Network ids are versioned (`lumenmaps:begin_v2`, `chunk_v2`, `commit_v2`, `cancel_v2`, `answer_v2`, `cost_request_v1`, `cost_v1`). Chunks are exactly 4096 color bytes, at most 8 per tick per player, one upload at a time, a new upload at most once per second. Every byte must be a real map color, all chunks must be present, and permission, size, quota and cost are checked again at commit. Any violation drops the upload and tells the player in English or Spanish (by their game language).
 
 Translations: en_us, es_ar.
 

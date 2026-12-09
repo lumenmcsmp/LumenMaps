@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.lumenmc.maps.LumenMaps;
 import dev.lumenmc.maps.net.Answer;
 import dev.lumenmc.maps.net.BeginUpload;
+import dev.lumenmc.maps.net.Cost;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -29,6 +30,8 @@ public final class LumenMapsClient implements ClientModInitializer {
                 InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));
 
         ClientPlayNetworking.registerGlobalReceiver(Answer.TYPE, (payload, ctx) -> ctx.client().execute(() -> ClientUploader.onAnswer(payload.result(), payload.arg())));
+
+        ClientPlayNetworking.registerGlobalReceiver(Cost.TYPE, (payload, ctx) -> ctx.client().execute(() -> ClientUploader.onCost(payload)));
 
         // a half-sent picture belongs to the connection it started on
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientUploader.reset());
