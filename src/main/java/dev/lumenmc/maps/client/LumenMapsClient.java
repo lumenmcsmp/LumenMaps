@@ -17,7 +17,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
-/** The key and the /lumenmaps command open the picture screen. Without the mod on the server they only say so. */
+/** The key and the /lumenui maps command open the picture screen. Without the mod on the server they only say so. */
 public final class LumenMapsClient implements ClientModInitializer {
     private static KeyMapping openKey;
     private static boolean pendingOpen;
@@ -37,10 +37,10 @@ public final class LumenMapsClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientUploader.reset());
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registry) ->
-                dispatcher.register(ClientCommands.literal("lumenmaps").executes(c -> {
+                dispatcher.register(ClientCommands.literal("lumenui").then(ClientCommands.literal("maps").executes(c -> {
                     pendingOpen = true; // the chat screen closes after the command, so open ours on the next tick
                     return 1;
-                })));
+                }))));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             ClientUploader.tick();

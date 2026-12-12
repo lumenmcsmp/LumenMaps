@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.0
+- Commands: the mod's commands now live under `/lumenui` (see the table in LumenMC `docs/COMANDOS.md`). The old `/lumen*` roots are gone, with no aliases.
+
 ## 0.2.3
 - Fixed: if you died while the last chunk was travelling, the server dropped the upload without answering and the screen kept saying "sending" until you left it. It now answers, so the screen can be used again.
 - Fixed: closing the screen while an image was still loading could leave a preview texture registered that nobody released.

@@ -185,7 +185,7 @@ public final class ImageScreen extends LumenScreen {
         canvasW = cw;
         canvasH = ch;
         closeTexture();
-        texture = new DynamicTexture(() -> "lumenmaps preview", cw, ch, false);
+        texture = new DynamicTexture(() -> "lumenui maps preview", cw, ch, false);
         NativeImage px = texture.getPixels();
         for (int y = 0; y < ch; y++) for (int x = 0; x < cw; x++) px.setPixel(x, y, argb[y * cw + x]);
         texture.upload();
